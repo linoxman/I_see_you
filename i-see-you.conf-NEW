@@ -1,0 +1,98 @@
+#!/bin/bash
+#
+# !!!!! ATENÇÃO !!!!!
+###########################
+# Este arquivo deve ser salvo no diretório /etc/
+# com o nome i-see-you.conf
+################################################
+# Arquivo de configuração do script I-See-You
+
+####################
+# Definindo o path #
+####################
+PATH=/bin:/usr/sbin:/usr/bin
+
+#################################
+# Zerando a variável http_proxy #
+#################################
+http_proxy=""
+https_proxy=""
+ftp_proxy=""
+
+############################################
+# Configuração da localização dos binários #
+############################################
+STREAMER=$(which streamer)
+NMAP=$(which nmap)
+SCROT=$(which scrot)
+CURL=$(which curl)
+MAIL=$(which mail)
+
+#########################
+# Formatando a variável	#
+# hora e data.			#
+#########################
+HORA=$(date +%T)
+DATA=$(date +%d-%m-%Y)
+
+#########################################
+# Define o estado inicial como			#
+# roubado. "NÃO ALTERE ESTA VARIÁVEL" 	#
+#########################################
+ROUBADO="1"
+
+#############################################
+# Detectando o usuário logado.				#
+# Para o Ubuntu 10.04 use a primeira opção.	#
+# Para o Ubuntu 12.04 use a segunda opção.	#
+#############################################
+# Ubuntu 10.04
+#USUARIO=$(who | grep pts | awk '{print $1}')
+# Ubuntu 12.04
+USUARIO=$(/bin/ps aux | grep -m 1 "gnome-session --session=" | awk '{print $1}')
+
+#############################################
+# Definindo um domínio para verificar		#
+# se há conexão com a internet.				#
+# Aqui estou usando o smtp do gmail			#
+# pois geralmente a porta 25 fica mascarada	#
+# atrás de firewalls.						#
+#############################################
+ALVO="smtp.gmail.com"
+PORTA="25"
+
+########################################################
+# Nome do diretório temporário onde serão armazenados, #
+# os dados capturados.								   #
+########################################################
+ARQ_TEMP="/tmp/iseeyou"
+
+#########################################################
+# E-mail do destinário, para onde será enviada a foto.  #
+# Lembrado que é necessário que você tenha algum progra,#
+# ma como o SSMTP ou o MSMTP configurado para enviar.	#
+#########################################################
+DESTINATARIO="usuario@email.com"
+
+######################################
+# Subject do e-mail que será enviado.#
+######################################
+SUBJECT="I see you."
+
+#######################################################################
+# Mensagem que será enviada no corpo do email, incluindo hora e data. #
+# O caracter \n é uma quebra de linha.								  #
+#######################################################################
+MENSAGEM="Fotos do Netbook roubado.\nHora: "$HORA"\nData: "$DATA" "
+
+###################################################
+# Aqui você cadastra os MACs dos locais onde      #
+# você costuma utilizar o notebook, como sua casa,#
+# trabalho, etc. Qualquer MAC que for capturado   #
+# e não estiver aqui, ativará o script.			  #
+###################################################
+MACS_PERMITIDOS=('00:00:00:00:00:01'
+		'00:00:00:00:00:02'
+        '00:00:00:00:00:03'
+        '00:00:00:00:00:04'
+        )
